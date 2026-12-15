@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClassWork | نسخه 0.1.2</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f3f6fc;--card:#fff;--ink:#17233e;--muted:#6e7b95;--line:#e3e9f3;--blue:#315bea;--blue2:#2447c7;--soft:#edf2ff;--green:#13865b;--red:#c43c4b;--shadow:0 14px 40px #20345c12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Segoe UI",sans-serif;min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;margin:auto;padding:26px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#4269f4,#213eaf);display:grid;place-items:center;color:#fff;font-size:21px;box-shadow:0 8px 18px #315bea35}.version{font-size:12px;color:var(--muted);background:#e9eef8;padding:7px 11px;border-radius:20px}
+.layout{display:grid;grid-template-columns:1fr 1.05fr;gap:24px;align-items:stretch}.intro{border-radius:26px;padding:36px;background:linear-gradient(145deg,#172b64,#315bea);color:white;position:relative;overflow:hidden;min-height:560px;display:flex;flex-direction:column;justify-content:space-between}.intro:after{content:"";position:absolute;width:330px;height:330px;border:1px solid #ffffff22;border-radius:50%;left:-100px;top:-110px;box-shadow:0 0 0 35px #ffffff0b,0 0 0 75px #ffffff08}.intro h1{font-size:36px;line-height:1.5;margin:0 0 12px}.intro p{line-height:2;color:#dbe4ff;max-width:420px}.features{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px}.feature{background:#ffffff12;border:1px solid #ffffff22;border-radius:15px;padding:14px;font-size:13px}.feature b{display:block;margin-bottom:5px}.intro-foot{color:#d6e0ff;font-size:12px;line-height:2}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:28px;box-shadow:var(--shadow);min-height:560px}.tabs{display:flex;background:#f0f3fa;border-radius:13px;padding:4px;gap:4px;margin-bottom:24px}.tab{flex:1;border:0;background:transparent;border-radius:10px;padding:11px;color:var(--muted);font-weight:700}.tab.active{background:#fff;color:var(--blue);box-shadow:0 2px 8px #1d315514}
+h2{margin:0 0 8px;font-size:23px}.sub{color:var(--muted);font-size:13px;line-height:1.9;margin:0 0 22px}.field{margin-bottom:14px}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}.field input,.field select{width:100%;padding:13px 14px;border:1px solid #dce3ef;border-radius:12px;background:#fff;outline:none;color:var(--ink)}.field input:focus,.field select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #315bea16}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btn{border:0;border-radius:12px;padding:13px 16px;font-weight:800;background:var(--blue);color:white;width:100%;transition:.15s}.btn:hover{background:var(--blue2)}.btn.secondary{background:#eef2fb;color:#33466d}.btn.secondary:hover{background:#e2e9f8}.btn:disabled{opacity:.55;cursor:not-allowed}.rowcheck{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13px;margin:4px 0 18px}.rowcheck input{accent-color:var(--blue);width:16px;height:16px}.hint{font-size:12px;color:var(--muted);line-height:1.9;margin-top:14px}.msg{padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.8;margin:12px 0;display:none}.msg.show{display:block}.msg.ok{background:#e8f7f0;color:#126b49}.msg.err{background:#fff0f1;color:#a52b3a}.msg.info{background:#eef3ff;color:#2c4eb4}.hidden{display:none!important}.code-input{direction:ltr;text-align:center;letter-spacing:9px;font-size:25px;font-weight:800}.status{display:inline-flex;padding:6px 10px;border-radius:20px;background:#fff4dc;color:#986300;font-size:12px}.dashboard{background:#fff;border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:var(--shadow)}.dashhead{display:flex;justify-content:space-between;align-items:center;gap:14px}.dashgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px}.dashcard{padding:18px;border:1px solid var(--line);border-radius:16px;background:#fbfcff}.dashcard small{color:var(--muted)}.dashcard b{display:block;margin-top:9px}.muted{color:var(--muted);font-size:13px;line-height:1.9}.joincode{direction:ltr;font-size:23px;font-weight:900;letter-spacing:3px;color:var(--blue);background:var(--soft);padding:12px 16px;border-radius:12px;display:inline-block;margin:8px 0}.foot{text-align:center;color:#8a96aa;font-size:11px;margin-top:20px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.intro{min-height:300px;padding:26px}.intro h1{font-size:29px}.panel{min-height:unset;padding:22px}.shell{padding:16px}.dashgrid{grid-template-columns:1fr}.top{margin-bottom:16px}}
+@media(max-width:430px){.grid2{grid-template-columns:1fr}.features{grid-template-columns:1fr 1fr}.intro{padding:22px}}
+</style></head>
+<body>
+<div class="shell">
+<header class="top"><div class="brand"><div class="logo">C</div><span>ClassWork</span></div><span class="version">نسخه 0.1.2 · سامانه آموزشی</span></header>
+<main id="authView" class="layout">
+<section class="intro">
+ <div><div style="font-size:13px;color:#cdd9ff;margin-bottom:20px">یادگیری، بدون توقف</div><h1>یک فضای منظم<br>برای آموزش و یادگیری</h1><p>دانش‌آموزان، دانشجویان، معلمان و مدیران در یک محیط امن و یکپارچه کنار هم قرار می‌گیرند.</p>
+ <div class="features"><div class="feature"><b>✦ حساب شخصی</b>ورود امن با ایمیل</div><div class="feature"><b>▦ مدرسه و دانشگاه</b>عضویت با کد مجموعه</div><div class="feature"><b>✓ تأیید مدیر</b>بررسی درخواست عضویت</div><div class="feature"><b>⌁ چندزبانه</b>آماده توسعه فارسی و زبان‌های دیگر</div></div></div>
+ <div class="intro-foot">ClassWork<br>یادگیری، بدون توقف</div>
+</section>
+<section class="panel">
+ <div class="tabs"><button class="tab active" id="loginTab" onclick="showTab('login')">ورود</button><button class="tab" id="signupTab" onclick="showTab('signup')">ثبت‌نام</button></div>
+ <div id="configNotice" class="msg info show">برای اتصال به پروژه Supabase، آدرس پروژه و کلید عمومی (Publishable) را در تنظیمات اتصال وارد کنید. کلید محرمانه را هرگز اینجا وارد نکنید.</div>
+ <div id="loginPane">
+  <h2>خوش برگشتی!</h2><p class="sub">برای ورود به فضای آموزشی ClassWork اطلاعات حساب خود را وارد کنید.</p>
+  <div class="field"><label>ایمیل</label><input id="loginEmail" type="email" placeholder="name@gmail.com" autocomplete="username"></div>
+  <div class="field"><label>رمز عبور</label><input id="loginPassword" type="password" placeholder="رمز عبور حساب" autocomplete="current-password"></div>
+  <label class="rowcheck"><input id="remember" type="checkbox" checked> من را به یاد داشته باش</label>
+  <button class="btn" onclick="login()">ورود به حساب</button>
+  <button class="btn secondary" style="margin-top:10px" onclick="resetPassword()">فراموشی رمز عبور</button>
+ </div>
+ <div id="signupPane" class="hidden">
+  <h2>ساخت حساب ClassWork</h2><p class="sub">اطلاعات را به فارسی وارد کنید. پس از تأیید ایمیل، درخواست عضویت یا ثبت مجموعه انجام می‌شود.</p>
+  <div class="field"><label>نام و نام خانوادگی</label><input id="fullName" placeholder="مثلاً علی رضایی" autocomplete="name"></div>
+  <div class="field"><label>ایمیل</label><input id="signupEmail" type="email" placeholder="name@gmail.com" autocomplete="email"></div>
+  <div class="field"><label>رمز عبور</label><input id="signupPassword" type="password" placeholder="حداقل ۸ نویسه" autocomplete="new-password"></div>
+  <div class="field"><label>نقش شما</label><select id="role" onchange="roleChanged()"><option value="student">دانش‌آموز</option><option value="university_student">دانشجو</option><option value="teacher">معلم</option><option value="staff">کارمند مدرسه / دانشگاه</option><option value="manager">مدیر مدرسه / دانشگاه</option></select></div>
+  <div id="orgFields">
+   <div class="field"><label>نوع مجموعه</label><select id="orgKind"><option value="school">مدرسه</option><option value="university">دانشگاه</option></select></div>
+   <div class="field"><label>نام مدرسه یا دانشگاه</label><input id="orgName" placeholder="نام کامل مجموعه"></div>
+   <div class="grid2"><div class="field"><label>استان</label><input id="province" placeholder="مثلاً تهران"></div><div class="field"><label>شهر</label><input id="city" placeholder="مثلاً کرج"></div></div>
+   <div id="joinCodeField" class="field"><label>کد عضویت مجموعه</label><input id="joinCode" placeholder="کد حروفی و عددی مدرسه / دانشگاه" dir="ltr"></div>
+   <div id="managerInfo" class="msg info show hidden">درخواست ایجاد مجموعه و حساب مدیر ثبت می‌شود. فعال‌شدن مدیریت مجموعه منوط به تأیید مسئول سامانه است.</div>
+  </div>
+  <button class="btn" onclick="signup()">ایجاد حساب و ادامه</button>
+ </div>
+ <div id="verifyPane" class="hidden">
+  <h2>تأیید ایمیل</h2><p class="sub">کد ۶ رقمی ارسال‌شده به ایمیل خود را وارد کنید.</p>
+  <div class="field"><label>کد تأیید</label><input id="otp" class="code-input" inputmode="numeric" maxlength="6" placeholder="000000"></div>
+  <button class="btn" id="verifyBtn" onclick="verifyEmail()">تأیید کد</button>
+  <button class="btn secondary" style="margin-top:10px" id="resendBtn" onclick="resendCode()">ارسال دوباره کد</button>
+  <p class="hint" id="cooldownText">کد را در ایمیل خود (و پوشه هرزنامه) بررسی کنید.</p>
+ </div>
+ <div id="message" class="msg"></div>
+ <div class="foot">با ادامه، استفاده از حساب طبق قوانین ClassWork انجام می‌شود.</div>
+</section></main>
+<section id="dashboard" class="dashboard hidden">
+ <div class="dashhead"><div><div class="brand" style="font-size:20px"><div class="logo">C</div>ClassWork</div><h2 style="margin-top:20px">سلام، <span id="dashName">کاربر</span></h2><p class="muted">به فضای آموزشی خود خوش آمدید.</p></div><button class="btn secondary" style="width:auto" onclick="logout()">خروج از حساب</button></div>
+ <div class="dashgrid"><div class="dashcard"><small>نقش حساب</small><b id="dashRole">—</b></div><div class="dashcard"><small>وضعیت عضویت</small><b id="dashStatus">—</b></div><div class="dashcard"><small>مجموعه آموزشی</small><b id="dashOrg">—</b></div></div>
+ <div id="managerBox" class="dashcard hidden" style="margin-top:16px"><h3>کد عضویت مجموعه</h3><p class="muted">این کد را فقط در اختیار اعضای مورداعتماد مجموعه قرار دهید.</p><div class="joincode" id="dashJoinCode">—</div><button class="btn secondary" style="width:auto" onclick="copyJoinCode()">کپی کد</button><div id="requestsArea" class="muted" style="margin-top:18px"></div></div>
+ <div class="msg info show" style="margin-top:18px">این نسخه روی ورود، ثبت‌نام و درخواست عضویت تمرکز دارد. امکانات آموزشی در نسخه‌های بعدی تکمیل می‌شوند.</div>
+</section>
+<div class="foot">تنظیم اتصال: <button onclick="openConfig()" style="border:0;background:none;color:#315bea">تنظیمات Supabase</button></div>
+</div>
+<div id="configModal" class="hidden" style="position:fixed;inset:0;background:#101b36a8;z-index:5;display:none;align-items:center;justify-content:center;padding:18px">
+ <div class="panel" style="width:min(520px,100%);min-height:0"><h2>اتصال به Supabase</h2><p class="sub">از Project Settings → API، آدرس پروژه و کلید Publishable را بردارید.</p>
+ <div class="field"><label>Project URL</label><input id="projectUrl" placeholder="https://xxxx.supabase.co" dir="ltr"></div>
+ <div class="field"><label>Publishable key</label><input id="publicKey" placeholder="sb_publishable_..." dir="ltr"></div>
+ <div class="msg info show">کلید Secret یا service_role را وارد نکنید. این صفحه فقط از کلید عمومی استفاده می‌کند.</div>
+ <button class="btn" onclick="saveConfig()">ذخیره و اتصال</button><button class="btn secondary" style="margin-top:9px" onclick="closeConfig()">بستن</button></div>
+</div>
+<script>
+let sb=null, pendingEmail='', pendingPassword='', pendingProfile=null, resendTimer=null, verifyLockTimer=null, secondsLeft=0, verifySecondsLeft=0, currentProfile=null, currentOrg=null;
+const $=id=>document.getElementById(id);
+function showMsg(text,type='info'){const el=$('message');el.textContent=text;el.className='msg show '+type}
+function clearMsg(){$('message').className='msg'}
+function showTab(tab){$('loginPane').classList.toggle('hidden',tab!=='login');$('signupPane').classList.toggle('hidden',tab!=='signup');$('verifyPane').classList.add('hidden');$('loginTab').classList.toggle('active',tab==='login');$('signupTab').classList.toggle('active',tab==='signup');clearMsg()}
+function roleChanged(){const role=$('role').value;const manager=role==='manager';$('joinCodeField').classList.toggle('hidden',manager);$('managerInfo').classList.toggle('hidden',!manager);$('orgKind').value=role==='university_student'?'university':'school'}
+function openConfig(){const c=JSON.parse(localStorage.getItem('cw_config')||'{}');$('projectUrl').value=c.url||'';$('publicKey').value=c.key||'';$('configModal').classList.remove('hidden');$('configModal').style.display='flex'}
+function closeConfig(){$('configModal').style.display='none';$('configModal').classList.add('hidden')}
+function saveConfig(){const url=$('projectUrl').value.trim().replace(/\/$/,'');const key=$('publicKey').value.trim();if(!url.startsWith('https://')||!key){alert('آدرس معتبر و کلید عمومی را وارد کنید.');return}localStorage.setItem('cw_config',JSON.stringify({url,key}));connect();closeConfig()}
+function connect(){const c=JSON.parse(localStorage.getItem('cw_config')||'{}');if(c.url&&c.key&&window.supabase){sb=window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});$('configNotice').textContent='اتصال Supabase تنظیم شده است. برای کارکرد کامل، فایل SQL نسخه 0.1.2 را نیز در SQL Editor اجرا کنید.'}else{sb=null;$('configNotice').textContent='برای اتصال به پروژه Supabase، آدرس پروژه و کلید عمومی (Publishable) را در تنظیمات اتصال وارد کنید. کلید محرمانه را هرگز اینجا وارد نکنید.'}}
+function needConnection(){if(!sb){showMsg('ابتدا از پایین صفحه تنظیمات Supabase را باز کنید و آدرس پروژه و کلید عمومی را وارد کنید.','err');return false}return true}
+function roleLabel(r){return ({student:'دانش‌آموز',university_student:'دانشجو',teacher:'معلم',staff:'کارمند',manager:'مدیر مجموعه'})[r]||r}
+async function signup(){if(!needConnection())return;const name=$('fullName').value.trim(),email=$('signupEmail').value.trim(),password=$('signupPassword').value,role=$('role').value,orgName=$('orgName').value.trim(),province=$('province').value.trim(),city=$('city').value.trim(),code=$('joinCode').value.trim().toUpperCase();if(!name||!email||password.length<8||!orgName||!province||!city||(role!=='manager'&&!code)){showMsg('لطفاً همه فیلدهای لازم را کامل کنید. رمز عبور باید حداقل ۸ نویسه داشته باشد.','err');return}
+pendingEmail=email;pendingPassword=password;pendingProfile={full_name:name,role,org_name:orgName,org_kind:$('orgKind').value,province,city,join_code:code};
+const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name:name,role}}});if(error){showMsg(error.message,'err');return}
+if(data.session){await finishProfileAndMembership();return}
+$('signupPane').classList.add('hidden');$('loginPane').classList.add('hidden');$('verifyPane').classList.remove('hidden');$('loginTab').classList.remove('active');$('signupTab').classList.remove('active');showMsg('کد تأیید به ایمیل شما ارسال شد.','ok');startCooldown(30)}
+async function verifyEmail(){if(!needConnection())return;const token=$('otp').value.trim();if(!/^\d{6}$/.test(token)){showMsg('کد باید دقیقاً ۶ رقم باشد.','err');return}$('verifyBtn').disabled=true;const {data,error}=await sb.auth.verifyOtp({email:pendingEmail,token,type:'signup'});$('verifyBtn').disabled=false;if(error){lockVerification(30);showMsg('کد تأیید نشد. تلاش مجدد برای ۳۰ ثانیه قفل شد. توجه: با تنظیم پیش‌فرض Supabase، کد در سمت سرور با اولین ورود اشتباه باطل نمی‌شود؛ برای این رفتار دقیق باید سرویس OTP سفارشی اضافه شود.','err');return}await finishProfileAndMembership()}
+function startCooldown(sec){clearInterval(resendTimer);secondsLeft=sec;$('resendBtn').disabled=true;const tick=()=>{$('cooldownText').textContent=secondsLeft>0?`برای درخواست کد تازه ${secondsLeft} ثانیه صبر کنید.`:'اکنون می‌توانید کد تازه درخواست کنید.';if(secondsLeft<=0){clearInterval(resendTimer);$('resendBtn').disabled=false;return}secondsLeft--};tick();resendTimer=setInterval(tick,1000)}
+function lockVerification(sec){clearInterval(verifyLockTimer);verifySecondsLeft=sec;$('verifyBtn').disabled=true;const tick=()=>{if(verifySecondsLeft<=0){clearInterval(verifyLockTimer);$('verifyBtn').disabled=false;showMsg('اکنون می‌توانید دوباره کد را وارد کنید.','info');return} $('verifyBtn').textContent=`تلاش دوباره (${verifySecondsLeft} ثانیه)`;verifySecondsLeft--};tick();verifyLockTimer=setInterval(tick,1000)}
+async function resendCode(){if(!needConnection()||secondsLeft>0)return;const {error}=await sb.auth.resend({type:'signup',email:pendingEmail});if(error){showMsg(error.message,'err');return}showMsg('کد تازه ارسال شد.','ok');startCooldown(30)}
+async function finishProfileAndMembership(){const u=(await sb.auth.getUser()).data.user;if(!u){showMsg('حساب تأیید شد؛ لطفاً دوباره وارد شوید.','info');showTab('login');return}
+const p=pendingProfile||{full_name:u.user_metadata?.full_name||'',role:u.user_metadata?.role||'student'};
+const {error:pe}=await sb.from('cw_profiles').upsert({id:u.id,full_name:p.full_name,role:p.role},{onConflict:'id'});if(pe){showMsg('حساب ساخته شد، اما ذخیره مشخصات کامل نشد: '+pe.message,'err');return}
+if(p.role==='manager'){const {data,error}=await sb.rpc('cw_create_organization',{p_name:p.org_name,p_kind:p.org_kind,p_province:p.province,p_city:p.city});if(error){showMsg('حساب ساخته شد؛ ثبت مجموعه انجام نشد: '+error.message,'err');return}currentOrg=data;showMsg('حساب و درخواست ایجاد مجموعه ثبت شد. درخواست مدیر و مجموعه در انتظار تأیید مسئول سامانه است.','ok')}
+else{const {data,error}=await sb.rpc('cw_request_membership',{p_join_code:p.join_code,p_role:p.role});if(error){showMsg('حساب ساخته شد؛ درخواست عضویت ثبت نشد: '+error.message,'err');return}currentOrg=data;showMsg('حساب ساخته شد و درخواست عضویت برای مدیر مجموعه ارسال شد.','ok')}
+await loadDashboard()}
+async function login(){if(!needConnection())return;const email=$('loginEmail').value.trim(),password=$('loginPassword').value;if(!email||!password){showMsg('ایمیل و رمز عبور را وارد کنید.','err');return}const {error}=await sb.auth.signInWithPassword({email,password});if(error){showMsg('ورود انجام نشد: '+error.message,'err');return}await loadDashboard()}
+async function resetPassword(){if(!needConnection())return;const email=$('loginEmail').value.trim();if(!email){showMsg('ابتدا ایمیل خود را وارد کنید.','err');return}const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.href});showMsg(error?error.message:'لینک بازیابی رمز عبور به ایمیل شما ارسال شد.','ok')}
+async function logout(){if(sb)await sb.auth.signOut();$('dashboard').classList.add('hidden');$('authView').classList.remove('hidden');showTab('login')}
+async function loadDashboard(){if(!sb)return;const {data:{user}}=await sb.auth.getUser();if(!user)return;const {data:p}=await sb.from('cw_profiles').select('*').eq('id',user.id).maybeSingle();currentProfile=p;const {data:m}=await sb.from('cw_memberships').select('*,cw_organizations(name,join_code,status,kind)').eq('user_id',user.id).order('created_at',{ascending:false}).limit(1).maybeSingle();$('dashName').textContent=p?.full_name||user.email;$('dashRole').textContent=roleLabel(p?.role);$('dashStatus').textContent=m?.status==='approved'?'تأیید شده':m?.status==='rejected'?'رد شده':'در انتظار تأیید';$('dashOrg').textContent=m?.cw_organizations?.name||'ثبت نشده';$('authView').classList.add('hidden');$('dashboard').classList.remove('hidden');$('managerBox').classList.toggle('hidden',p?.role!=='manager');if(p?.role==='manager'&&m?.cw_organizations){$('dashJoinCode').textContent=m.cw_organizations.join_code||'پس از تأیید مجموعه';await loadRequests(m.organization_id)}}
+async function loadRequests(orgId){const {data,error}=await sb.from('cw_memberships').select('id,role,status,created_at,cw_profiles(full_name)').eq('organization_id',orgId).eq('status','pending');if(error){$('requestsArea').textContent='نمایش درخواست‌ها پس از اجرای SQL و تنظیم مجوزها فعال می‌شود.';return}if(!data?.length){$('requestsArea').textContent='درخواست عضویت در انتظار وجود ندارد.';return}$('requestsArea').innerHTML='<b>درخواست‌های عضویت:</b><div id="reqList"></div>';const list=$('reqList');data.forEach(x=>{const d=document.createElement('div');d.style.cssText='display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid #e5eaf2;padding:12px 0';const span=document.createElement('span');span.textContent=(x.cw_profiles?.full_name||'کاربر')+' — '+roleLabel(x.role);const b=document.createElement('button');b.className='btn';b.style.width='auto';b.textContent='تأیید';b.onclick=()=>approveMember(x.id,orgId);d.append(span,b);list.append(d)})}
+async function approveMember(id,orgId){const {error}=await sb.rpc('cw_approve_membership',{p_membership_id:id});if(error){showMsg(error.message,'err');return}showMsg('درخواست عضویت تأیید شد.','ok');await loadRequests(orgId)}
+function copyJoinCode(){const t=$('dashJoinCode').textContent;navigator.clipboard?.writeText(t);showMsg('کد عضویت کپی شد.','ok')}
+connect();if(sb){sb.auth.getSession().then(({data})=>{if(data.session)loadDashboard()})}
+</script></body></html>
