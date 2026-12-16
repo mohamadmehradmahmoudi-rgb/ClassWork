@@ -69,9 +69,9 @@ for insert to authenticated with check ((select auth.uid()) = user_id);
 create policy "saved delete own" on public.cw_saved_courses
 for delete to authenticated using ((select auth.uid()) = user_id);
 
-revoke all on public.cw_profiles from anon;
-revoke all on public.cw_learning_progress from anon;
-revoke all on public.cw_saved_courses from anon;
+revoke all on public.cw_profiles from public, anon, authenticated;
+revoke all on public.cw_learning_progress from public, anon, authenticated;
+revoke all on public.cw_saved_courses from public, anon, authenticated;
 grant select, insert, update on public.cw_profiles to authenticated;
 grant select, insert, update, delete on public.cw_learning_progress to authenticated;
 grant select, insert, delete on public.cw_saved_courses to authenticated;
