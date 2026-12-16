@@ -1,6 +1,6 @@
 -- ClassWork 0.2.0 — Independent account schema
--- Run this in Supabase SQL Editor. No school, organization, city, class, or role tables.
--- Use only the public Publishable key in the browser. Never expose service_role/secret keys.
+-- Fresh-project setup. For an already-migrated project, this script is idempotent.
+-- Browser clients must use only the public Publishable key. Never expose secret/service_role keys.
 
 create table if not exists public.cw_profiles (
   id uuid primary key references auth.users(id) on delete cascade,
@@ -10,6 +10,9 @@ create table if not exists public.cw_profiles (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+alter table public.cw_profiles add column if not exists bio text not null default '';
+alter table public.cw_profiles add column if not exists privacy text not null default 'private';
+alter table public.cw_profiles add column if not exists updated_at timestamptz not null default now();
 
 create table if not exists public.cw_learning_progress (
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -31,34 +34,85 @@ alter table public.cw_profiles enable row level security;
 alter table public.cw_learning_progress enable row level security;
 alter table public.cw_saved_courses enable row level security;
 
-drop policy if exists "cw_profiles_select_own" on public.cw_profiles;
-create policy "cw_profiles_select_own" on public.cw_profiles
-for select to authenticated using (id = auth.uid());
+drop policy if exists "profile read self" on public.cw_profiles;
+drop policy if exists "profile insert self" on public.cw_profiles;
+drop policy if exists "profile update self" on public.cw_profiles;
+create policy "profile read self" on public.cw_profiles
+for select to authenticated using ((select auth.uid()) = id);
+create policy "profile insert self" on public.cw_profiles
+for insert to authenticated with check ((select auth.uid()) = id);
+create policy "profile update self" on public.cw_profiles
+for update to authenticated using ((select auth.uid()) = id)
+with check ((select auth.uid()) = id);
 
-drop policy if exists "cw_profiles_insert_own" on public.cw_profiles;
-create policy "cw_profiles_insert_own" on public.cw_profiles
-for insert to authenticated with check (id = auth.uid());
+drop policy if exists "progress read own" on public.cw_learning_progress;
+drop policy if exists "progress insert own" on public.cw_learning_progress;
+drop policy if exists "progress update own" on public.cw_learning_progress;
+drop policy if exists "progress delete own" on public.cw_learning_progress;
+create policy "progress read own" on public.cw_learning_progress
+for select to authenticated using ((select auth.uid()) = user_id);
+create policy "progress insert own" on public.cw_learning_progress
+for insert to authenticated with check ((select auth.uid()) = user_id);
+create policy "progress update own" on public.cw_learning_progress
+for update to authenticated using ((select auth.uid()) = user_id)
+with check ((select auth.uid()) = user_id);
+create policy "progress delete own" on public.cw_learning_progress
+for delete to authenticated using ((select auth.uid()) = user_id);
 
-drop policy if exists "cw_profiles_update_own" on public.cw_profiles;
-create policy "cw_profiles_update_own" on public.cw_profiles
-for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
+drop policy if exists "saved read own" on public.cw_saved_courses;
+drop policy if exists "saved insert own" on public.cw_saved_courses;
+drop policy if exists "saved delete own" on public.cw_saved_courses;
+create policy "saved read own" on public.cw_saved_courses
+for select to authenticated using ((select auth.uid()) = user_id);
+create policy "saved insert own" on public.cw_saved_courses
+for insert to authenticated with check ((select auth.uid()) = user_id);
+create policy "saved delete own" on public.cw_saved_courses
+for delete to authenticated using ((select auth.uid()) = user_id);
 
-drop policy if exists "cw_progress_own_all" on public.cw_learning_progress;
-create policy "cw_progress_own_all" on public.cw_learning_progress
-for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
-
-drop policy if exists "cw_saved_own_all" on public.cw_saved_courses;
-create policy "cw_saved_own_all" on public.cw_saved_courses
-for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
-
+revoke all on public.cw_profiles from anon;
+revoke all on public.cw_learning_progress from anon;
+revoke all on public.cw_saved_courses from anon;
 grant select, insert, update on public.cw_profiles to authenticated;
 grant select, insert, update, delete on public.cw_learning_progress to authenticated;
 grant select, insert, delete on public.cw_saved_courses to authenticated;
 
--- Email auth setup:
--- Supabase Dashboard > Authentication > Providers > Email.
--- Enable email confirmation. To send a 6-digit code, set the confirmation email template to {{ .Token }}.
--- Configure trusted SMTP for reliable delivery. The app's local demo mode does not require Supabase.
--- Important: Supabase OTP attempt invalidation / global session revocation depend on server-side Auth behavior
--- and project configuration. Do not claim a client-side 30-second timer is server-side OTP invalidation.
--- Device-local profiles and avatar images remain in this browser's local storage in this prototype.
+-- Keep the Auth trigger aligned with the independent profile table.
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = ''
+as $function$
+begin
+  insert into public.cw_profiles (id, display_name, bio, privacy)
+  values (
+    new.id,
+    coalesce(nullif(new.raw_user_meta_data ->> 'display_name', ''),
+             nullif(split_part(coalesce(new.email, ''), '@', 1), ''),
+             'کاربر'),
+    '', 'private'
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$function$;
+revoke all on function public.handle_new_user() from public, anon, authenticated;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users
+for each row execute function public.handle_new_user();
+
+create or replace function public.cw_set_updated_at()
+returns trigger language plpgsql set search_path = ''
+as $function$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$function$;
+drop trigger if exists cw_profiles_set_updated_at on public.cw_profiles;
+create trigger cw_profiles_set_updated_at before update on public.cw_profiles
+for each row execute function public.cw_set_updated_at();
+revoke all on function public.cw_set_updated_at() from public, anon, authenticated;
+
+-- Dashboard: Authentication → Sign In / Providers → enable Anonymous Sign-Ins.
+-- Keep Email enabled. For six-digit email confirmation, configure the confirmation
+-- template to use {{ .Token }} and configure trusted SMTP before public launch.
+-- Anonymous users cannot recover their account after signing out or clearing browser data.
