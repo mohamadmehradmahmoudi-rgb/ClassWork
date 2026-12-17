@@ -25,4 +25,4 @@ async function complete(id,i){let p=pOf(id);if(p.done.includes(i))return;p.done.
 function closeCourse(){$('coursePanel').classList.add('hidden')}async function logout(){if(sb)await sb.auth.signOut();user=null;showPublic()}
 function config(){let u=prompt('Supabase project URL',URL0);if(!u)return;let k=prompt('Supabase publishable key',KEY0);if(!k)return;localStorage.setItem('cw_config',JSON.stringify({url:u,key:k}));location.reload()}
 connect();setLang(lang);renderPublic();if(sb)sb.auth.getSession().then(async({data})=>{if(data.session){user=data.session.user;let {data:p}=await sb.from('cw_profiles').select('display_name').eq('id',user.id).maybeSingle();await syncLoad();showDash(p?.display_name||user.email.split('@')[0])}});
-<\/script></body></html>
+</script></body></html>
