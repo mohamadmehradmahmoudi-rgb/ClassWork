@@ -155,7 +155,7 @@ const CW_SKILLS=['Listening · شنیداری','Speaking · گفتاری','Readi
 let cwLevel='A1',cwTerm=1,cwUnit=0,cwSkill=0,cwRecognition=null,cwTranscript='';
 function cwKey(){return 'cw_cefr_'+lcId+'_'+cwLevel+'_T'+cwTerm}
 function cwProgress(){try{return JSON.parse(localStorage.getItem(cwKey())||'{}')}catch{return {}}}
-function cwSaveProgress(p){localStorage.setItem(cwKey(),JSON.stringify(p));let percent=Math.round(Object.keys(p).length/32*100);if(sb&&user){let courseId=lcId+'-'+cwLevel+'-T'+cwTerm;sb.from('cw_learning_progress').upsert({user_id:user.id,course_id:courseId,progress:percent,last_position:JSON.stringify(p)},{onConflict:'user_id,course_id'}).then(({error})=>{if(error)console.warn('Progress sync:',error.message)})}}
+function cwSaveProgress(p){localStorage.setItem(cwKey(),JSON.stringify(p));let completed=Object.values(p).reduce((n,a)=>n+(Array.isArray(a)?a.length:0),0);let percent=Math.round(completed/8*100);if(sb&&user){let courseId=lcId+'-'+cwLevel+'-T'+cwTerm;sb.from('cw_learning_progress').upsert({user_id:user.id,course_id:courseId,progress:percent,last_position:JSON.stringify(p)},{onConflict:'user_id,course_id'}).then(({error})=>{if(error)console.warn('Progress sync:',error.message)})}}
 function cwTermTopics(){let start=(cwTerm-1)*2;return CW_TOPICS[cwLevel].slice(start,start+2)}
 function cwLangName(){return ({english:'English',chinese:'中文',russian:'Русский'})[lcId]||'English'}
 function cwUnitText(){let arr=CW_TEXT[lcId]||CW_TEXT.english;return arr.examples[Math.min(CW_LEVELS.indexOf(cwLevel),3)]+'\n\n'+arr.intro+'\n\n'+arr.prompts[Math.min(CW_LEVELS.indexOf(cwLevel),3)]}
@@ -253,6 +253,6 @@ async function cwGenerateExam(){
  let r=await sb.functions.invoke('classwork-ai',{body:{agent:'tutor',language:lcId,term:cwLevel+'-T'+cwTerm,messages:[{role:'user',content:'Create a practice end-of-term test for '+cwLevel+' '+cwLangName()+', based only on these topics: '+cwTermTopics().join(', ')+'. Provide 8 multiple choice questions and 2 short open-ended tasks. In Persian, include answer key separately at the end under a clearly marked section.'}]}});
  out.textContent=r.data?.answer||r.error?.message||'آزمون ساخته نشد.';
 }
-function closeLearningRoom(){cwStopSpeaking();speechSynthesis?.cancel?.();$('learningRoom').classList.remove('active');$('dashboard').classList.remove('hidden')}
+function closeLearningRoom(){cwStopSpeaking();if('speechSynthesis' in window)speechSynthesis.cancel();$('learningRoom').classList.remove('active');$('dashboard').classList.remove('hidden')}
 </script>
 </body></html>
