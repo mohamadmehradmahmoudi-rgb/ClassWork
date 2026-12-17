@@ -48,6 +48,23 @@ body:after{width:360px;height:360px;right:-170px;bottom:2%;background:#494951;an
 #lang option{background:#17171b;color:#eee}
 @media(max-width:760px){.hero{padding:45px 0}.art{transform:none;min-height:270px}.card:hover{transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+/* Final monochrome graphite pass */
+:root{--ink:#e7e7e9;--muted:#aaaab0;--line:rgba(225,225,230,.14);--bg:#000;--panel:#111113;--silver:#d8d8dc}
+html,body{background-color:#000!important}
+body{background-image:radial-gradient(ellipse at 14% 12%,rgba(190,190,198,.085),transparent 30%),radial-gradient(ellipse at 88% 40%,rgba(150,150,160,.065),transparent 28%),linear-gradient(#000,#000)!important;color:#e7e7e9}
+.top{background:rgba(0,0,0,.78)}
+.brand,.hero h1,.section h2,.card h3,.panel h2,.auth h2,.art strong,.stat b{color:#ededf0}
+.muted,.card p,.stat span,.footer{color:#aaaab0!important}
+.art{background:linear-gradient(145deg,#29292d 0%,#151518 48%,#080809 100%);border-color:rgba(235,235,240,.2)}
+.art:before{background:linear-gradient(145deg,#eeeeF0,#85858c 55%,#343438)}
+.art:after{background:linear-gradient(145deg,rgba(235,235,240,.17),rgba(235,235,240,.025));border-color:rgba(235,235,240,.2)}
+.card,.panel,.stat,.auth{background:linear-gradient(145deg,rgba(30,30,33,.96),rgba(13,13,15,.98));border-color:rgba(225,225,230,.14)}
+.flag{filter:grayscale(1) saturate(0) contrast(.92);background:linear-gradient(145deg,#39393e,#171719);border-color:rgba(235,235,240,.2)}
+.btn,.select,.ghost{background:linear-gradient(145deg,#e4e4e7,#b8b8be);color:#111;border-color:rgba(245,245,248,.25)}
+.btn.alt,.ghost,.select{background:rgba(220,220,226,.075);color:#e2e2e6;border-color:rgba(225,225,230,.19)}
+.bar i{background:linear-gradient(90deg,#929299,#e3e3e7)}
+.toast{background:#e2e2e5;color:#111}
 </style></head><body><div class="wrap"><header class="top"><div class="brand">◼ ClassWork <span class="muted">/ LANGUAGES</span></div><div class="actions"><select id="lang" class="select" onchange="setLang(this.value)"><option value="fa">فارسی</option><option value="en">English</option><option value="zh">中文</option><option value="ru">Русский</option></select><button class="btn" id="account" onclick="auth('login')">ورود / ثبت‌نام</button></div></header>
 <main id="public"><section class="hero"><div><div class="muted" data-t="eyebrow">یادگیری هوشمند، قدم‌به‌قدم</div><h1 data-t="headline">زبان جدید یاد بگیر؛<br>دنیای تازه‌ای باز کن.</h1><p class="muted" data-t="intro">چینی، انگلیسی یا روسی را با درس‌های مرحله‌ای یاد بگیر و پیشرفتت را تا پایان دوره دنبال کن.</p><div class="actions"><button class="btn" onclick="document.getElementById('courses').scrollIntoView({behavior:'smooth'})" data-t="explore">مشاهده دوره‌ها</button><button class="btn alt" onclick="auth('signup')" data-t="signup">ساخت حساب</button></div></div><div class="art"><span>CLASSWORK LANGUAGE STUDIO</span><div class="chips"><span>你好</span><span>Hello</span><span>Привет</span></div><strong data-t="art">هر روز کمی بهتر؛ تا تسلط کامل.</strong></div></section><section id="courses" class="section"><h2 data-t="choose">دوره موردنظرت را انتخاب کن</h2><p class="muted" data-t="desc">برای هر زبان آمار و پیشرفت جداگانه ثبت می‌شود.</p><div id="publicCards" class="grid"></div></section></main>
 <section id="authView" class="auth hidden"><button class="ghost" onclick="showPublic()" data-t="back">بازگشت</button><h2 id="authTitle">ورود</h2><div id="nameField" class="field hidden"><label data-t="name">نام</label><input id="name"></div><div class="field"><label>Email</label><input id="email" type="email"></div><div class="field"><label data-t="password">رمز عبور</label><input id="password" type="password"></div><button class="btn" id="submit" onclick="submitAuth()">ورود</button><button class="ghost" id="switch" onclick="auth(mode==='login'?'signup':'login')">ثبت‌نام</button><div id="authMsg" class="msg hidden"></div></section>
