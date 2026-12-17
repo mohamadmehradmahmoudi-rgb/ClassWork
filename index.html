@@ -1,5 +1,53 @@
 <!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ClassWork Languages</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
 :root{--ink:#111;--muted:#777;--line:#e8e8e8;--soft:#f5f5f5}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:white;font:15px Tahoma,Arial;line-height:1.8}.wrap{max-width:1120px;margin:auto;padding:0 22px}button,select,input{font:inherit}button{cursor:pointer}.top{height:76px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:900;font-size:21px}.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.btn,.select,.ghost{padding:10px 15px;border:1px solid #111;border-radius:10px;background:#111;color:white}.select,.ghost,.btn.alt{background:white;color:#111;border-color:var(--line)}.hero{padding:65px 0;display:grid;grid-template-columns:1fr .8fr;gap:35px;align-items:center}.hero h1{font-size:clamp(35px,5vw,60px);line-height:1.25;margin:12px 0}.muted{color:var(--muted)}.art{background:#111;color:white;border-radius:22px;min-height:270px;padding:27px;display:flex;flex-direction:column;justify-content:space-between}.art strong{font-size:29px}.chips{display:flex;gap:10px}.chips span{border:1px solid #ffffff55;border-radius:40px;padding:7px 14px}.section{padding:30px 0 65px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card,.panel,.stat{border:1px solid var(--line);border-radius:17px;padding:21px;background:#fff}.card h3{font-size:23px;margin:6px 0}.flag{font-size:30px}.card p{color:var(--muted);min-height:50px}.bar{height:8px;background:#eee;border-radius:20px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:#111;width:0}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}.stat b{font-size:26px;display:block}.stat span{font-size:12px;color:var(--muted)}.head{display:flex;justify-content:space-between;align-items:center;gap:15px}.lesson{padding:13px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}.hidden{display:none!important}.auth{max-width:430px;margin:55px auto;border:1px solid var(--line);border-radius:17px;padding:25px}.field{margin:14px 0}.field label{display:block;font-weight:bold}.field input{width:100%;padding:12px;border:1px solid #ddd;border-radius:9px}.msg{padding:10px;background:#f4f4f4;border-radius:9px;margin-top:12px}.footer{border-top:1px solid var(--line);padding:24px 0;color:#888;font-size:12px;display:flex;justify-content:space-between}.toast{position:fixed;bottom:18px;left:18px;background:#111;color:white;padding:12px 17px;border-radius:10px;z-index:5}@media(max-width:760px){.hero{grid-template-columns:1fr;padding:40px 0}.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.footer{flex-direction:column}}
+
+/* Dark graphite / soft silver visual refresh */
+:root{--ink:#eeedf0;--muted:#a9a8af;--line:rgba(226,224,232,.13);--soft:#202024;--bg:#09090b;--panel:#151518;--silver:#d8d7dc;--glow:rgba(226,224,232,.13)}
+html{background:#09090b;scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 14% 12%,rgba(160,160,175,.12),transparent 30%),radial-gradient(ellipse at 88% 40%,rgba(115,115,130,.10),transparent 28%),#09090b;color:var(--ink);overflow-x:hidden}
+body:before,body:after{content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(75px);opacity:.28;animation:floatGlow 16s ease-in-out infinite alternate}
+body:before{width:300px;height:300px;top:10%;left:-140px;background:#777783}
+body:after{width:360px;height:360px;right:-170px;bottom:2%;background:#494951;animation-delay:-7s}
+@keyframes floatGlow{from{transform:translate3d(0,-20px,0) scale(.9)}to{transform:translate3d(55px,45px,0) scale(1.16)}}
+::selection{background:#d6d5dc;color:#111}
+.wrap{position:relative}
+.top{border-bottom-color:var(--line);backdrop-filter:blur(18px);background:rgba(9,9,11,.68);position:sticky;top:0;z-index:10}
+.brand{color:#f4f3f6;letter-spacing:-.7px}.brand span{color:#a8a7ae}
+.btn,.select,.ghost{min-height:44px;border-radius:13px;border:1px solid rgba(230,229,235,.19);background:linear-gradient(145deg,#e1e0e5,#aaa9b1);color:#111;box-shadow:0 7px 22px rgba(0,0,0,.2);transition:transform .22s ease,box-shadow .22s ease,filter .22s ease}
+.btn:hover,.select:hover,.ghost:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(0,0,0,.34);filter:brightness(1.06)}
+.btn.alt,.ghost,.select{background:rgba(235,234,240,.07);color:#e5e4e9;border-color:rgba(235,234,240,.17);backdrop-filter:blur(14px)}
+.hero{padding:76px 0 70px;gap:46px;perspective:1100px}
+.hero h1{color:#f1f0f3;text-shadow:0 5px 35px rgba(230,230,240,.10);letter-spacing:-1.4px}
+.muted{color:#aaa9b1!important}
+.art{position:relative;isolation:isolate;overflow:hidden;min-height:340px;border:1px solid rgba(245,245,250,.22);border-radius:28px;background:linear-gradient(145deg,#34343b 0%,#17171b 48%,#0d0d10 100%);box-shadow:inset 1px 1px 1px rgba(255,255,255,.2),0 30px 70px rgba(0,0,0,.48);transform:rotateY(-7deg) rotateX(3deg);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.art:hover{transform:rotateY(0) rotateX(0) translateY(-7px)}
+.art:before{content:"";position:absolute;z-index:-1;width:230px;height:230px;right:-55px;top:-75px;border-radius:45%;background:linear-gradient(145deg,#f1f0f5,#696972 55%,#29292f);filter:blur(.3px);opacity:.72;box-shadow:inset -18px -20px 35px #111,inset 10px 10px 25px #fff8,0 25px 55px #0009;animation:orb 10s ease-in-out infinite alternate}
+.art:after{content:"";position:absolute;z-index:-1;width:110px;height:110px;left:32px;bottom:38px;border-radius:32px;border:1px solid #ffffff36;background:linear-gradient(145deg,#ffffff24,#ffffff04);backdrop-filter:blur(8px);transform:rotate(24deg);animation:cube 12s ease-in-out infinite}
+@keyframes orb{to{transform:translate(-28px,24px) rotate(24deg) scale(1.08)}}@keyframes cube{to{transform:translate(20px,-18px) rotate(65deg)}}
+.art span:first-child{color:#c6c5cc;letter-spacing:2px;font-size:11px}
+.art strong{color:#f4f3f6;text-shadow:0 5px 25px #000}
+.chips span{background:#ffffff0b;backdrop-filter:blur(12px);border-color:#ffffff30;color:#f1f0f4;box-shadow:inset 0 1px 0 #ffffff25,0 8px 18px #0004}
+.section{position:relative}
+.section h2{color:#ecebf0}
+.grid{perspective:1000px}
+.card,.panel,.stat,.auth{background:linear-gradient(145deg,rgba(36,36,41,.93),rgba(19,19,22,.96));border:1px solid rgba(235,234,240,.13);color:#e9e8ed;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 18px 45px rgba(0,0,0,.22);backdrop-filter:blur(18px)}
+.card{position:relative;overflow:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .35s,box-shadow .35s}
+.card:before{content:"";position:absolute;inset:0 auto auto 0;width:100%;height:1px;background:linear-gradient(90deg,transparent,#ffffff70,transparent);opacity:.6}
+.card:hover{transform:translateY(-8px) rotateX(2deg);border-color:#d5d4dc55;box-shadow:inset 0 1px 0 #ffffff14,0 26px 55px #0008}
+.card h3,.panel h2,.auth h2{color:#f0eff3}
+.card p{color:#aaa9b1}
+.flag{width:58px;height:58px;display:grid;place-items:center;border-radius:18px;font-size:31px;background:linear-gradient(145deg,#45454d,#1b1b20);border:1px solid #ffffff22;box-shadow:inset 2px 2px 7px #ffffff18,inset -5px -5px 12px #0008,0 9px 18px #0006;margin-bottom:12px;filter:saturate(.75) contrast(.96)}
+.bar{background:#34343a;border:1px solid #ffffff0b;box-shadow:inset 0 2px 4px #0008}
+.bar i{background:linear-gradient(90deg,#85858f,#e2e1e7);box-shadow:0 0 15px #d5d4df55;border-radius:20px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.stat{transition:transform .25s}.stat:hover{transform:translateY(-4px)}
+.stat b{color:#f1f0f4}.stat span{color:#aaa9b1}
+.lesson{border-top-color:var(--line);color:#e4e3e8}
+.field label{color:#e6e5ea}.field input{background:#101013;color:#f1f0f4;border-color:#ffffff25;min-height:46px}.field input:focus{outline:2px solid #aaa9b166;border-color:#c5c4cc}
+.msg{background:#29292f;color:#e8e7ec}
+.footer{border-top-color:var(--line);color:#929199}.toast{background:#dedde3;color:#111;box-shadow:0 12px 35px #0008}
+#lang option{background:#17171b;color:#eee}
+@media(max-width:760px){.hero{padding:45px 0}.art{transform:none;min-height:270px}.card:hover{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 </style></head><body><div class="wrap"><header class="top"><div class="brand">◼ ClassWork <span class="muted">/ LANGUAGES</span></div><div class="actions"><select id="lang" class="select" onchange="setLang(this.value)"><option value="fa">فارسی</option><option value="en">English</option><option value="zh">中文</option><option value="ru">Русский</option></select><button class="btn" id="account" onclick="auth('login')">ورود / ثبت‌نام</button></div></header>
 <main id="public"><section class="hero"><div><div class="muted" data-t="eyebrow">یادگیری هوشمند، قدم‌به‌قدم</div><h1 data-t="headline">زبان جدید یاد بگیر؛<br>دنیای تازه‌ای باز کن.</h1><p class="muted" data-t="intro">چینی، انگلیسی یا روسی را با درس‌های مرحله‌ای یاد بگیر و پیشرفتت را تا پایان دوره دنبال کن.</p><div class="actions"><button class="btn" onclick="document.getElementById('courses').scrollIntoView({behavior:'smooth'})" data-t="explore">مشاهده دوره‌ها</button><button class="btn alt" onclick="auth('signup')" data-t="signup">ساخت حساب</button></div></div><div class="art"><span>CLASSWORK LANGUAGE STUDIO</span><div class="chips"><span>你好</span><span>Hello</span><span>Привет</span></div><strong data-t="art">هر روز کمی بهتر؛ تا تسلط کامل.</strong></div></section><section id="courses" class="section"><h2 data-t="choose">دوره موردنظرت را انتخاب کن</h2><p class="muted" data-t="desc">برای هر زبان آمار و پیشرفت جداگانه ثبت می‌شود.</p><div id="publicCards" class="grid"></div></section></main>
 <section id="authView" class="auth hidden"><button class="ghost" onclick="showPublic()" data-t="back">بازگشت</button><h2 id="authTitle">ورود</h2><div id="nameField" class="field hidden"><label data-t="name">نام</label><input id="name"></div><div class="field"><label>Email</label><input id="email" type="email"></div><div class="field"><label data-t="password">رمز عبور</label><input id="password" type="password"></div><button class="btn" id="submit" onclick="submitAuth()">ورود</button><button class="ghost" id="switch" onclick="auth(mode==='login'?'signup':'login')">ثبت‌نام</button><div id="authMsg" class="msg hidden"></div></section>
