@@ -122,4 +122,137 @@ function gradeLCExam(){
  let p=Math.round(score/qs.length*100);$("lcResult").textContent="نتیجه: "+score+" از "+qs.length+" · "+p+"٪"+(p>=70?" — ترم اول با موفقیت گذرانده شد.":" — حدنصاب قبولی ۷۰٪ است؛ درس‌ها را مرور کن و دوباره تلاش کن.");
  if(p>=70){let s=lcGet(lcId);s.passed=true;s.last=new Date().toISOString().slice(0,10);let a=getP();a[lcId]=s;localStorage.setItem("cw_progress",JSON.stringify(a));syncSave(lcId);renderDash();$("lrPercent").textContent="100٪";$("lrBar").style.width="100%";}
 }
-</script></body></html>
+</script>
+<style>
+.cw-course-controls{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.cw-course-controls label{display:grid;gap:4px;color:#ccc;font-size:13px}
+.cw-course-controls select,.cw-writing{background:#17171b;color:#eee;border:1px solid #ffffff30;border-radius:10px;padding:10px;min-height:44px}
+.cw-skill-tools{display:grid;gap:12px;margin-top:16px}
+.cw-audio,.cw-assess{padding:14px;border:1px solid #ffffff25;border-radius:13px;background:#ffffff08}
+.cw-writing{width:100%;min-height:130px;resize:vertical}
+.cw-status{font-size:13px;color:#c9c9d0;margin-top:8px;white-space:pre-wrap}
+.cw-score{font-size:20px;font-weight:800}
+.cw-course-controls select{min-width:110px}
+</style>
+<script>
+/* ClassWork Languages: expanded CEFR curriculum and skill tools */
+const CW_LEVELS=['A1','A2','B1','B2','C1','C2'];
+const CW_TERMS=['ترم ۱','ترم ۲','ترم ۳','ترم ۴'];
+const CW_TOPICS={
+ A1:['معرفی و اطلاعات شخصی','خانواده و دوستان','زندگی روزمره','مکان‌ها و مسیرها','غذا و خرید','زمان و برنامه‌ها','گذشته نزدیک و خاطرات','مرور و پروژه پایانی'],
+ A2:['سفر و حمل‌ونقل','سلامت و عادت‌ها','خانه و محیط زندگی','کار و تحصیل','تجربه‌های گذشته','برنامه‌های آینده','مقایسه و انتخاب','مرور و پروژه پایانی'],
+ B1:['روایت تجربه‌ها','رسانه و فناوری','فرهنگ و جامعه','آموزش و شغل','محیط زیست','حل مسئله و پیشنهاد','بیان نظر و دلیل','مرور و ارائه پایانی'],
+ B2:['استدلال و مناظره','خبر و تحلیل رسانه','ارتباط حرفه‌ای','فرهنگ و هویت','علم و نوآوری','مسائل اجتماعی','نوشتار رسمی و گزارش','مرور و پروژه پایانی'],
+ C1:['سبک و لحن پیشرفته','گفتمان و انسجام','تحلیل انتقادی','زبان دانشگاهی','ارتباط تخصصی','استعاره و ظرافت معنایی','ارائه و دفاع از ایده','پژوهش و پروژه پایانی'],
+ C2:['دقت معنایی و سبکی','متون پیچیده و چندلایه','طنز و کنایه در بافت','گفتمان تخصصی','ترجمه و بازنویسی پیشرفته','استدلال سطح خبره','تولید متن در سبک‌های گوناگون','پروژه تسلط نهایی']
+};
+const CW_TEXT={
+ english:{intro:'This unit develops practical language skills through a short text and guided practice.',examples:['Hello. My name is Alex. I live in a small town.','I usually study in the evening, but today I am visiting a museum.','Last year I travelled with my family. We visited several interesting places.','In my opinion, learning another language creates new opportunities.'],prompts:['Introduce yourself in a few sentences.','Describe a normal day and compare it with today.','Tell a short story about a past experience.','Give your opinion and support it with reasons.']},
+ chinese:{intro:'本单元通过短文和练习提高语言技能。',examples:['你好！我叫安娜。我住在一个小城市。','我通常晚上学习，但是今天我去博物馆。','去年我和家人一起旅行，参观了很多地方。','我认为学习外语可以带来新的机会。'],prompts:['请用几句话介绍自己。','描述你平常的一天。','讲一讲你过去的一次经历。','表达你的观点，并说明理由。']},
+ russian:{intro:'В этом разделе развиваются языковые навыки с помощью текста и практики.',examples:['Привет! Меня зовут Анна. Я живу в небольшом городе.','Обычно я занимаюсь вечером, но сегодня посещаю музей.','В прошлом году я путешествовал с семьёй.','Я считаю, что изучение языков открывает новые возможности.'],prompts:['Представься несколькими предложениями.','Опиши свой обычный день.','Расскажи о прошлом опыте.','Вырази мнение и приведи аргументы.']}
+};
+const CW_SKILLS=['Listening · شنیداری','Speaking · گفتاری','Reading · خواندن','Writing · نوشتن'];
+let cwLevel='A1',cwTerm=1,cwUnit=0,cwSkill=0,cwRecognition=null,cwTranscript='';
+function cwKey(){return 'cw_cefr_'+lcId+'_'+cwLevel+'_T'+cwTerm}
+function cwProgress(){try{return JSON.parse(localStorage.getItem(cwKey())||'{}')}catch{return {}}}
+function cwSaveProgress(p){localStorage.setItem(cwKey(),JSON.stringify(p));let percent=Math.round(Object.keys(p).length/32*100);if(sb&&user){let courseId=lcId+'-'+cwLevel+'-T'+cwTerm;sb.from('cw_learning_progress').upsert({user_id:user.id,course_id:courseId,progress:percent,last_position:JSON.stringify(p)},{onConflict:'user_id,course_id'}).then(({error})=>{if(error)console.warn('Progress sync:',error.message)})}}
+function cwTermTopics(){let start=(cwTerm-1)*2;return CW_TOPICS[cwLevel].slice(start,start+2)}
+function cwLangName(){return ({english:'English',chinese:'中文',russian:'Русский'})[lcId]||'English'}
+function cwUnitText(){let arr=CW_TEXT[lcId]||CW_TEXT.english;return arr.examples[Math.min(CW_LEVELS.indexOf(cwLevel),3)]+'\n\n'+arr.intro+'\n\n'+arr.prompts[Math.min(CW_LEVELS.indexOf(cwLevel),3)]}
+function cwBuildControls(){
+ let old=document.getElementById('cwCourseControls');if(old)old.remove();
+ let p=document.createElement('div');p.id='cwCourseControls';p.className='cw-course-controls';
+ p.innerHTML='<label>سطح CEFR<select id="cwLevel" aria-label="سطح دوره">'+CW_LEVELS.map(x=>'<option>'+x+'</option>').join('')+'</select></label><label>ترم<select id="cwTerm" aria-label="ترم دوره">'+CW_TERMS.map((x,i)=>'<option value="'+(i+1)+'">'+x+'</option>').join('')+'</select></label>';
+ $('lrTitle').after(p);
+ $('cwLevel').value=cwLevel;$('cwTerm').value=String(cwTerm);
+ $('cwLevel').onchange=()=>{cwLevel=$('cwLevel').value;renderLearningRoom()};
+ $('cwTerm').onchange=()=>{cwTerm=Number($('cwTerm').value);renderLearningRoom()};
+}
+function openCourse(id){
+ if(!user){auth('login');return}
+ lcId=id;cwLevel='A1';cwTerm=1;
+ $('dashboard').classList.add('hidden');$('advisorRoom').classList.remove('active');$('learningRoom').classList.add('active');
+ $('lrTitle').textContent=LC[id].name+' · A1';
+ cwBuildControls();renderLearningRoom();loadLC('tutor');
+}
+function renderLearningRoom(){
+ $('lrLesson').classList.add('hidden');$('lrExam').classList.add('hidden');$('lrUnits').classList.remove('hidden');
+ cwBuildControls();
+ let topics=cwTermTopics(),p=cwProgress();
+ $('lrUnits').innerHTML=topics.map((topic,i)=>{
+  let unitIndex=(cwTerm-1)*2+i,done=p[unitIndex]||[];
+  return '<button class="lr-card" onclick="openLC('+unitIndex+')">واحد '+(unitIndex+1)+'<h3>'+topic+'</h3><small>'+done.length+'/4 مهارت</small></button>';
+ }).join('')+'<button class="lr-card" onclick="openLCExam()">آزمون پایان '+cwLevel+' · '+CW_TERMS[cwTerm-1]+'</button>';
+}
+function openLC(i){cwUnit=i;lcUnit=i;cwSkill=0;$('lrUnits').classList.add('hidden');$('lrExam').classList.add('hidden');$('lrLesson').classList.remove('hidden');cwShowSkill()}
+function showLC(){cwShowSkill()}
+function cwShowSkill(){
+ let skillNames=CW_SKILLS;
+ $('lrTabs').innerHTML=skillNames.map((x,i)=>'<button type="button" onclick="cwSkill='+i+';cwShowSkill()">'+x+'</button>').join('')+'<button type="button" onclick="cwSkill=4;cwShowSkill()">واژگان و نکات</button>';
+ let topic=CW_TOPICS[cwLevel][cwUnit],lang=CW_TEXT[lcId]||CW_TEXT.english,ex=lang.examples[Math.min(CW_LEVELS.indexOf(cwLevel),3)],prompt=lang.prompts[Math.min(CW_LEVELS.indexOf(cwLevel),3)];
+ let content=$('lrContent');content.innerHTML='';
+ let title=document.createElement('h3');title.textContent=topic;content.appendChild(title);
+ let intro=document.createElement('p');intro.textContent=lang.intro;content.appendChild(intro);
+ let tools=document.createElement('div');tools.className='cw-skill-tools';
+ if(cwSkill===0){
+  let box=document.createElement('div');box.className='cw-audio';box.innerHTML='<b>متن شنیداری</b><p id="cwListenText"></p><button class="btn" type="button" onclick="cwPlayListening()">▶ پخش صوت</button><button class="ghost" type="button" onclick="speechSynthesis.cancel()">توقف</button><div class="cw-status">صدا با موتور گفتار دستگاه/مرورگر پخش می‌شود؛ کیفیت و صدای در دسترس به دستگاه وابسته است.</div>';
+  tools.appendChild(box);setTimeout(()=>{let el=$('cwListenText');if(el)el.textContent=ex},0);
+ }else if(cwSkill===1){
+  let box=document.createElement('div');box.className='cw-assess';box.innerHTML='<b>تمرین گفتاری</b><p>'+prompt+'</p><button class="btn" type="button" onclick="cwStartSpeaking()">شروع ضبط گفتار</button><button class="ghost" type="button" onclick="cwStopSpeaking()">پایان</button><div id="cwTranscript" class="cw-status">متن تشخیص‌داده‌شده اینجا نمایش داده می‌شود.</div><button class="btn" type="button" onclick="cwAssessSpeaking()">ارزیابی هوشمند گفتار</button><div id="cwSpeakingResult" class="cw-status"></div>';
+  tools.appendChild(box);
+ }else if(cwSkill===2){
+  let box=document.createElement('div');box.className='cw-assess';box.innerHTML='<b>درک مطلب</b><p>'+ex+'</p><p>متن را بخوان و با زبان هدف، خلاصه کوتاهی از آن بنویس.</p><textarea id="cwReadingAnswer" class="cw-writing" aria-label="پاسخ درک مطلب"></textarea><button class="btn" type="button" onclick="cwAssessText(\'reading\')">بررسی پاسخ</button><div id="cwReadingResult" class="cw-status"></div>';
+  tools.appendChild(box);
+ }else if(cwSkill===3){
+  let box=document.createElement('div');box.className='cw-assess';box.innerHTML='<b>تمرین نوشتاری</b><p>'+prompt+'</p><textarea id="cwWritingAnswer" class="cw-writing" aria-label="متن نوشتاری" placeholder="پاسخت را به زبان دوره بنویس..."></textarea><button class="btn" type="button" onclick="cwAssessText(\'writing\')">ارزیابی خودکار Writing</button><div id="cwWritingResult" class="cw-status"></div>';
+  tools.appendChild(box);
+ }else{
+  let box=document.createElement('div');box.className='cw-audio';box.textContent=ex+'\n\n'+prompt;tools.appendChild(box);
+ }
+ content.appendChild(tools);
+ let complete=document.createElement('button');complete.className='btn';complete.type='button';complete.textContent='ثبت تکمیل این مهارت';complete.onclick=()=>finishSkill();content.appendChild(complete);
+}
+function cwVoiceCode(){return ({english:'en-US',chinese:'zh-CN',russian:'ru-RU'})[lcId]||'en-US'}
+function cwPlayListening(){
+ if(!('speechSynthesis'in window)){toast('پخش گفتار در این مرورگر پشتیبانی نمی‌شود.');return}
+ speechSynthesis.cancel();let u=new SpeechSynthesisUtterance((CW_TEXT[lcId]||CW_TEXT.english).examples[Math.min(CW_LEVELS.indexOf(cwLevel),3)]);
+ u.lang=cwVoiceCode();u.rate=cwLevel==='C2'?0.92:0.86;speechSynthesis.speak(u);
+}
+function cwStartSpeaking(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){toast('تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود؛ می‌توانی متن پاسخ را در بخش Writing تمرین کنی.');return}
+ cwTranscript='';cwRecognition=new SR();cwRecognition.lang=cwVoiceCode();cwRecognition.interimResults=true;cwRecognition.continuous=true;
+ cwRecognition.onresult=e=>{let s='';for(let i=0;i<e.results.length;i++)s+=e.results[i][0].transcript+' ';cwTranscript=s.trim();if($('cwTranscript'))$('cwTranscript').textContent=cwTranscript};
+ cwRecognition.onerror=e=>{if($('cwTranscript'))$('cwTranscript').textContent='خطای تشخیص گفتار: '+e.error};
+ cwRecognition.start();$('cwTranscript').textContent='در حال شنیدن صدای شما…';
+}
+function cwStopSpeaking(){if(cwRecognition){cwRecognition.stop();cwRecognition=null}}
+async function cwAskAssessment(kind,text){
+ if(!text.trim()){toast('ابتدا پاسخ خود را وارد کن.');return null}
+ if(!sb||!user){toast('برای ارزیابی هوشمند ابتدا وارد حساب شو.');return null}
+ let prompt='Evaluate this '+kind+' response for a '+cwLevel+' '+cwLangName()+' learner. Unit topic: '+CW_TOPICS[cwLevel][cwUnit]+'. Task: '+(CW_TEXT[lcId]||CW_TEXT.english).prompts[Math.min(CW_LEVELS.indexOf(cwLevel),3)]+'. Learner response: '+text+'. Reply in Persian. Give an estimated score out of 100, CEFR-appropriate feedback, 2 specific corrections, and one next practice task. Be fair: if speech recognition may have errors, say the score is approximate. Do not claim an official certification.';
+ let r=await sb.functions.invoke('classwork-ai',{body:{agent:'assessment',language:lcId,term:cwLevel+'-T'+cwTerm,messages:[{role:'user',content:prompt}]}});
+ if(r.error){toast('ارزیابی انجام نشد: '+r.error.message);return null}
+ return r.data?.answer||null;
+}
+async function cwAssessSpeaking(){cwStopSpeaking();let out=$('cwSpeakingResult');out.textContent='در حال ارزیابی…';let ans=await cwAskAssessment('speaking',cwTranscript);out.textContent=ans||'ارزیابی در دسترس نیست.'}
+async function cwAssessText(kind){let id=kind==='writing'?'cwWritingAnswer':'cwReadingAnswer',out=$(kind==='writing'?'cwWritingResult':'cwReadingResult');out.textContent='در حال بررسی…';let ans=await cwAskAssessment(kind,$(id).value);out.textContent=ans||'ارزیابی در دسترس نیست.'}
+async function finishSkill(){
+ let p=cwProgress(),key=String(cwUnit),skills=p[key]||[];
+ let name=['listening','speaking','reading','writing'][cwSkill];if(cwSkill<4&&!skills.includes(name))skills.push(name);
+ p[key]=skills;cwSaveProgress(p);toast('پیشرفت این مهارت ذخیره شد.');cwShowSkill();
+}
+function openLCExam(){
+ let p=cwProgress(),topics=cwTermTopics(),done=topics.every((_,i)=>(p[String((cwTerm-1)*2+i)]||[]).length===4);
+ if(!done){toast('برای آزمون، هر چهار مهارت دو واحد این ترم را کامل کن.');return}
+ $('lrUnits').classList.add('hidden');$('lrLesson').classList.add('hidden');$('lrExam').classList.remove('hidden');
+ $('lrExam').innerHTML='<h3>آزمون پایان '+cwLevel+' · '+CW_TERMS[cwTerm-1]+'</h3><p>برای آزمون جامع این سطح، از معلم هوشمند بخواه آزمون تمرینی بسازد. قبولی رسمی فقط پس از تکمیل بانک سؤال استاندارد ثبت می‌شود.</p><button class="btn" onclick="cwGenerateExam()">ساخت آزمون تمرینی هوشمند</button><div id="cwExamOutput" class="cw-status"></div>';
+}
+async function cwGenerateExam(){
+ let out=$('cwExamOutput');out.textContent='در حال ساخت آزمون…';
+ let r=await sb.functions.invoke('classwork-ai',{body:{agent:'tutor',language:lcId,term:cwLevel+'-T'+cwTerm,messages:[{role:'user',content:'Create a practice end-of-term test for '+cwLevel+' '+cwLangName()+', based only on these topics: '+cwTermTopics().join(', ')+'. Provide 8 multiple choice questions and 2 short open-ended tasks. In Persian, include answer key separately at the end under a clearly marked section.'}]}});
+ out.textContent=r.data?.answer||r.error?.message||'آزمون ساخته نشد.';
+}
+function closeLearningRoom(){cwStopSpeaking();speechSynthesis?.cancel?.();$('learningRoom').classList.remove('active');$('dashboard').classList.remove('hidden')}
+</script>
+</body></html>
