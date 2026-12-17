@@ -195,7 +195,7 @@ function cwShowSkill(){
  let intro=document.createElement('p');intro.textContent=lang.intro;content.appendChild(intro);
  let tools=document.createElement('div');tools.className='cw-skill-tools';
  if(cwSkill===0){
-  let box=document.createElement('div');box.className='cw-audio';box.innerHTML='<b>متن شنیداری</b><p id="cwListenText"></p><button class="btn" type="button" onclick="cwPlayListening()">▶ پخش صوت</button><button class="ghost" type="button" onclick="speechSynthesis.cancel()">توقف</button><audio id="cwAudioPlayer" controls class="hidden"></audio><a id="cwAudioDownload" class="hidden" download="classwork-listening.wav">دانلود فایل صوتی WAV</a><div class="cw-status">برای انگلیسی فایل صوتی WAV از Groq ساخته می‌شود؛ برای چینی و روسی از صدای مرورگر استفاده می‌شود.</div>';
+  let box=document.createElement('div');box.className='cw-audio';box.innerHTML='<b>متن شنیداری</b><p id="cwListenText"></p><button class="btn" type="button" onclick="cwPlayListening()">▶ پخش صوت</button><button class="ghost" type="button" onclick="cwStopListening()">توقف</button><audio id="cwAudioPlayer" controls class="hidden"></audio><a id="cwAudioDownload" class="hidden" download="classwork-listening.wav">دانلود فایل صوتی WAV</a><div class="cw-status">برای انگلیسی فایل صوتی WAV از Groq ساخته می‌شود؛ برای چینی و روسی از صدای مرورگر استفاده می‌شود.</div>';
   tools.appendChild(box);setTimeout(()=>{let el=$('cwListenText');if(el)el.textContent=ex},0);
  }else if(cwSkill===1){
   let box=document.createElement('div');box.className='cw-assess';box.innerHTML='<b>تمرین گفتاری</b><p>'+prompt+'</p><button class="btn" type="button" onclick="cwStartSpeaking()">شروع ضبط گفتار</button><button class="ghost" type="button" onclick="cwStopSpeaking()">پایان</button><div id="cwTranscript" class="cw-status">متن تشخیص‌داده‌شده اینجا نمایش داده می‌شود.</div><button class="btn" type="button" onclick="cwAssessSpeaking()">ارزیابی هوشمند گفتار</button><div id="cwSpeakingResult" class="cw-status"></div>';
@@ -213,6 +213,7 @@ function cwShowSkill(){
  let complete=document.createElement('button');complete.className='btn';complete.type='button';complete.textContent='ثبت تکمیل این مهارت';complete.onclick=()=>finishSkill();content.appendChild(complete);
 }
 function cwVoiceCode(){return ({english:'en-US',chinese:'zh-CN',russian:'ru-RU'})[lcId]||'en-US'}
+async function cwStopListening(){if('speechSynthesis'in window)speechSynthesis.cancel();let p=$('cwAudioPlayer');if(p){p.pause();p.currentTime=0}}
 async function cwPlayListening(){
  const text=(CW_TEXT[lcId]||CW_TEXT.english).examples[Math.min(CW_LEVELS.indexOf(cwLevel),3)];
  if(lcId==='english'&&sb&&user){
